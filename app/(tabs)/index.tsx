@@ -1,75 +1,111 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
+import NotScheduled from '@/components/Cards/ItemCard';
+import CategoryList from '@/components/Categorylist';
+import HeaderBar from '@/components/headerBar';
+import SearchBar from '@/components/Searchbar';
 import { ThemedView } from '@/components/ThemedView';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 export default function HomeScreen() {
+  const categories: { text: string; iconName: "cube" | "diamond-outline" | "car-sport-sharp" | undefined; count: number }[] = [
+    { text: "All", iconName: undefined, count: 0 },
+    { text: "Vehicles", iconName: "car-sport-sharp", count: 5 },
+    { text: "Jewelry", iconName: "diamond-outline", count: 2 },
+    { text: "General", iconName: "cube", count: 3 },
+  ];
+  const statuses: { text: string; iconName: undefined; count: number }[] = [
+    { text: "All", iconName: undefined, count: 0 },
+    { text: "Not Scheduled", iconName: undefined, count: 1 },
+    { text: "Pending", iconName: undefined, count: 2 },
+    { text: "Active", iconName: undefined, count: 3 },
+    { text: "Ending Soon", iconName: undefined, count: 4 },
+    { text: "Completed", iconName: undefined, count: 5 },
+  ];
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <ThemedView style={[styles.container]}>
+          {/* <HeaderBar logo={require('@/assets/images/man2.jpg')} onProfilePress={() => setProfileClicked(true)} notificationCount={unreadCount} /> */}
+          <HeaderBar logo={require('@/assets/images/man2.jpg')} />
+          <ScrollView contentContainerStyle={styles.scrollContainer}>
+            <View style={{display:'flex'}}>
+              <SearchBar />
+              <CategoryList data={statuses} onCategorySelect={(status) => console.log(status)} />
+              <CategoryList data={categories} onCategorySelect={(categoryType) => console.log(categoryType)} />
+              <View>
+                <NotScheduled 
+                  id={1}
+                  itemName={"My Item"}
+                  description={"A beautiful diamond ring in excellent condition."}
+                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
+                  status='Not Scheduled'
+                  category='Vehicle'
+                />
+                <NotScheduled 
+                  id={1}
+                  itemName={"My Item"}
+                  description={"A beautiful diamond ring in excellent condition."}
+                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
+                  status='Pending'
+                  category='Jewelry'
+                />
+                <NotScheduled 
+                  id={1}
+                  itemName={"My Item"}
+                  description={"A beautiful diamond ring in excellent condition."}
+                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
+                  status='Active'
+                  category='General'
+                />
+                <NotScheduled 
+                  id={1}
+                  itemName={"My Item"}
+                  description={"A beautiful diamond ring in excellent condition."}
+                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
+                  status='Ending Soon'
+                  category='Vehicle'
+                />
+                <NotScheduled 
+                  id={1}
+                  itemName={"My Item"}
+                  description={"A beautiful diamond ring in excellent condition."}
+                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
+                  status='Completed'
+                  category='Vehicle'
+                />
+              </View>
+            </View>
+          </ScrollView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+      container: {
+        flex: 1,
+      },
+      text: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#333',
+      },
+      scrollContainer: {
+        flexGrow: 1,
+        paddingHorizontal: 0,
+        ...Platform.select({
+          ios: {
+            paddingBottom: 120,
+          },
+          android: {
+            // paddingBottom: 100,
+          },
+        }),
+      },
+      title: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        marginLeft: 15,
+        marginTop: 10,
+        marginBottom: 10,
+      },
+      contentWrapper: {
+        flex: 1,
+      }
+    });
