@@ -4,7 +4,12 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-export default function Searchbar() {
+interface searchBarProps {
+  // onSearch: (text: string) => void;
+  placeholder?: string;
+}
+
+export default function Searchbar(searchBarProps : searchBarProps) {
   const { theme } = useTheme();
   const [text, setText] = useState('');
   function handleTextChange(newText: string) {
@@ -16,8 +21,8 @@ export default function Searchbar() {
     <View style={[styles.container, { backgroundColor: Colors[theme].background }]}>
       <Ionicons name="search-outline" size={20} color={'#ccc'}/>
       <TextInput
-        style={styles.input}
-        placeholder="Search for Auction Items..."
+        style={[styles.input, { color: Colors[theme].text }]}
+        placeholder={searchBarProps.placeholder ??  "Search for Auction Items..."}
         placeholderTextColor={"#afaeae"}
         value={text}
         onChangeText={handleTextChange} 
@@ -37,7 +42,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 0.5,
     margin:15,
-    marginBottom: 5,
+    marginBlock: 5,
     borderRadius: 10,
     borderColor: '#afaeae',
     paddingLeft: 10,
@@ -52,8 +57,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     padding: 15,
     paddingLeft:5,
-    color:'black',
     borderRadius: 10,
-    width: '95%'
+    flexGrow: 1,
   },
 });

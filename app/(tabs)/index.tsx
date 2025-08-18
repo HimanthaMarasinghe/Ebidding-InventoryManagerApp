@@ -1,8 +1,10 @@
-import NotScheduled from '@/components/Cards/ItemCard';
+import ItemCard from '@/components/Cards/ItemCard';
 import CategoryList from '@/components/Categorylist';
 import HeaderBar from '@/components/headerBar';
 import SearchBar from '@/components/Searchbar';
 import { ThemedView } from '@/components/ThemedView';
+import { testItmes } from '@/constants/TestData';
+import { router } from 'expo-router';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 export default function HomeScreen() {
@@ -23,53 +25,24 @@ export default function HomeScreen() {
   return (
     <ThemedView style={[styles.container]}>
           {/* <HeaderBar logo={require('@/assets/images/man2.jpg')} onProfilePress={() => setProfileClicked(true)} notificationCount={unreadCount} /> */}
-          <HeaderBar logo={require('@/assets/images/man2.jpg')} />
+          <HeaderBar logo={require('@/assets/images/man2.jpg')} notificationCount={5} onProfilePress={() => router.push('/settings')} />
           <ScrollView contentContainerStyle={styles.scrollContainer}>
             <View style={{display:'flex'}}>
               <SearchBar />
               <CategoryList data={statuses} onCategorySelect={(status) => console.log(status)} />
               <CategoryList data={categories} onCategorySelect={(categoryType) => console.log(categoryType)} />
               <View>
-                <NotScheduled 
-                  id={1}
-                  itemName={"My Item"}
-                  description={"A beautiful diamond ring in excellent condition."}
-                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
-                  status='Not Scheduled'
-                  category='Vehicle'
-                />
-                <NotScheduled 
-                  id={1}
-                  itemName={"My Item"}
-                  description={"A beautiful diamond ring in excellent condition."}
-                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
-                  status='Pending'
-                  category='Jewelry'
-                />
-                <NotScheduled 
-                  id={1}
-                  itemName={"My Item"}
-                  description={"A beautiful diamond ring in excellent condition."}
-                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
-                  status='Active'
-                  category='General'
-                />
-                <NotScheduled 
-                  id={1}
-                  itemName={"My Item"}
-                  description={"A beautiful diamond ring in excellent condition."}
-                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
-                  status='Ending Soon'
-                  category='Vehicle'
-                />
-                <NotScheduled 
-                  id={1}
-                  itemName={"My Item"}
-                  description={"A beautiful diamond ring in excellent condition."}
-                  image={"https://mallikahemachandra.com/wp-content/uploads/2023/08/R589-1.png"}
-                  status='Completed'
-                  category='Vehicle'
-                />
+                {testItmes.map((item) => (
+                  <ItemCard 
+                    key={item.id}
+                    id={item.id}
+                    itemName={item.itemName}
+                    description={item.description}
+                    image={item.image}
+                    status={item.status}
+                    category={item.category}
+                  />
+                ))}
               </View>
             </View>
           </ScrollView>

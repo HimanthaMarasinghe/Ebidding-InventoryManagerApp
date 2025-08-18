@@ -118,7 +118,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
     borderRightWidth: 0.5,
     borderRightColor: '#ccc',
-    position: 'relative',
     borderLeftWidth: 5,
     borderTopLeftRadius: 12,
     borderBottomLeftRadius: 12,

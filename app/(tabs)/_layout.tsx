@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import TabBarBackground from '@/components/ui/TabBarBackground';
@@ -34,24 +34,54 @@ export default function TabLayout() {
             },
           }),
           paddingBottom: 0,
-          paddingTop: 15,
+          paddingTop: 5,
           zIndex:10,
+          height: 60,
           // borderRadius: 10,
           backgroundColor: Colors[theme].buttonBackground
         }
       }}>
       <Tabs.Screen
-      name="index"
-      options={{
-        title: 'Items',
-        tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="boxes-stacked" color={color} />,
+        name="index"
+        options={{
+          title: 'Items',
+          tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="boxes-stacked" color={color} />,
       }}
       />
       <Tabs.Screen
-      name="inspections"
-      options={{
-        title: 'Inspections',
-        tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="user" solid color={color} />,
+        name="qrScan"
+        options={{
+          tabBarLabel: () => null,
+          tabBarIcon: ({ color }) => (
+            <View 
+              style={{alignItems:'center', justifyContent:'center'}}
+              >
+              <View 
+                style={{
+                  top: -10,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor: color,
+                  width: 70,
+                  height: 70,
+                  borderRadius: 35,
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 5 },
+                  shadowOpacity: 0.3,
+                  shadowRadius: 5,
+                }}
+                >
+                <FontAwesome6 size={28} name="qrcode" color={Colors[theme].buttonBackground} />
+              </View>
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="inspections"
+        options={{
+          title: 'Inspections',
+          tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="user" solid color={color} />,
       }}
       />
     </Tabs>
