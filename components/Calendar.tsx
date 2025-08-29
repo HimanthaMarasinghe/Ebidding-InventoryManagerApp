@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 
-export default () => {
+export default function CalendarComponent() {
     const { theme } = useTheme();
     const themedColor = Colors[theme];
     const [selected, setSelected] = useState<string>("");

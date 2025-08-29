@@ -53,8 +53,7 @@ export default function ItemCard(item: itemCardProps) {
 
   return (
 
-    // <TouchableOpacity style={[styles.containerCard, {backgroundColor: Colors[theme].cardBackground, borderColor:Colors[theme].border}]} onPress={() => router.push(`/itemDetail/${item.id}`)}>
-    <TouchableOpacity style={[styles.containerCard, {backgroundColor: Colors[theme].cardBackground, borderColor:Colors[theme].border}]}>
+    <TouchableOpacity style={[styles.containerCard, {backgroundColor: Colors[theme].cardBackground, borderColor:Colors[theme].border}]} onPress={() => router.push({pathname: '/itemDetail/[id]', params: {id: item.id}})}>
       <View style={[ styles.thumb, {borderLeftColor: labelBackground}]}>
         <Image
           src={item.image}

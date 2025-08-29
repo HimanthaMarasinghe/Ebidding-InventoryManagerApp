@@ -1,6 +1,5 @@
 import { tintColorLight } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import React from "react";
 
 import {
@@ -22,7 +21,6 @@ interface HeaderBarProps {
 }
 
 export default function HeaderBar({ logo , onProfilePress ,notificationCount}: HeaderBarProps) {
-    const router = useRouter();
 //   const [profileClicked, setProfileClicked] = useState<boolean>(false);
 
 //   const handleOutsideTouch = () => {

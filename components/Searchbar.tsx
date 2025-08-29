@@ -1,20 +1,30 @@
 import { Colors } from '@/constants/Colors';
 import { useTheme } from '@/contexts/themContext';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 interface searchBarProps {
-  // onSearch: (text: string) => void;
+  onSearch?: (text: string) => void;
   placeholder?: string;
+  value?: string;
 }
 
-export default function Searchbar(searchBarProps : searchBarProps) {
+export default function Searchbar(searchBarProps: searchBarProps) {
   const { theme } = useTheme();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(searchBarProps.value || '');
+
+  useEffect(() => {
+    if (searchBarProps.value !== undefined) {
+      setText(searchBarProps.value);
+    }
+  }, [searchBarProps.value]);
+
   function handleTextChange(newText: string) {
     setText(newText);
-
+    if (searchBarProps.onSearch) {
+      searchBarProps.onSearch(newText);
+    }
   }
   
   return (
@@ -22,14 +32,17 @@ export default function Searchbar(searchBarProps : searchBarProps) {
       <Ionicons name="search-outline" size={20} color={'#ccc'}/>
       <TextInput
         style={[styles.input, { color: Colors[theme].text }]}
-        placeholder={searchBarProps.placeholder ??  "Search for Auction Items..."}
+        placeholder={searchBarProps.placeholder ?? "Search for Auction Items..."}
         placeholderTextColor={"#afaeae"}
         value={text}
         onChangeText={handleTextChange} 
-        onSubmitEditing={()=>{console.log({text})}} 
-        returnKeyType="done" 
+        onSubmitEditing={() => {
+          if (searchBarProps.onSearch) {
+            searchBarProps.onSearch(text);
+          }
+        }} 
+        returnKeyType="search" 
         />
-
     </View>
   );
 }

@@ -3,7 +3,7 @@ import React from "react";
 import { Button, View } from "react-native";
 
 export default function Settings() {
-  const { preference, setPreference } = useTheme();
+  const { setPreference } = useTheme();
 
   return (
     <View>

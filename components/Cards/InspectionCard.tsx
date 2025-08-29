@@ -12,21 +12,26 @@ interface inspecProps {
     items?: string[];
 }
 
-export default ( inspection : inspecProps ) => {
+export default function InspectionCard( inspection : inspecProps ) {
     const { theme } = useTheme();
     const calendarColor = useThemeColor({light: '#dbdbdb'}, 'headerText')
+    
+    // Check if date is valid
+    const isValidDate = inspection.date instanceof Date && !isNaN(inspection.date.getTime());
+    const isValidToDate = inspection.to instanceof Date && !isNaN(inspection.to.getTime());
+    
     return (
         <TouchableOpacity style={[styles.containerCard, {backgroundColor: Colors[theme].cardBackground, borderColor:Colors[theme].border}]}>
             <View style={[ styles.thumb, {borderLeftColor: Colors[theme].primary}]}>
                 <View style={styles.calContainer}>
                     <View style={styles.monthBox}>
                         <Text style={styles.monthText}>
-                        {inspection.date.toLocaleString('default', { month: 'short' })}
+                        {isValidDate ? inspection.date.toLocaleString('default', { month: 'short' }) : 'N/A'}
                         </Text>
                     </View>
 
                     <View style={[styles.dateBox, { backgroundColor: calendarColor }]}>
-                        <Text style={styles.dateText}>{inspection.date.getDate()}</Text>
+                        <Text style={styles.dateText}>{isValidDate ? inspection.date.getDate() : '?'}</Text>
                     </View>
 
                     <View style={[styles.calHanger, { left: '50%', transform: [{translateX: 16}] }]} />
@@ -42,7 +47,10 @@ export default ( inspection : inspecProps ) => {
                 <View style={{flexDirection: 'row', alignItems: 'center', gap: 5}}>
                     <Ionicons name="time" size={15} color={Colors[theme].textTertiary} />
                     <Text style={[styles.subtitle, {color: Colors[theme].textSecondary}]}>
-                        {inspection.date.toLocaleString('default', { hour: 'numeric', minute: 'numeric', hour12: true })} - {inspection.to.toLocaleString('default', { hour: 'numeric', minute: 'numeric', hour12: true })}
+                        {isValidDate && isValidToDate 
+                          ? `${inspection.date.toLocaleString('default', { hour: 'numeric', minute: 'numeric', hour12: true })} - ${inspection.to.toLocaleString('default', { hour: 'numeric', minute: 'numeric', hour12: true })}`
+                          : 'Time not available'
+                        }
                     </Text>
                 </View>
                 {inspection.items && (
