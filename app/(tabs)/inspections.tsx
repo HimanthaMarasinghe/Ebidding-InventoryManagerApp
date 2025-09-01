@@ -6,6 +6,7 @@ import SearchBar from '@/components/Searchbar';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { inventoryItems } from '@/constants/InventoryData';
+import { getUnreadNotifications } from '@/constants/NotificationData';
 import { useTheme } from '@/contexts/themContext';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -126,7 +127,11 @@ export default function InspectionsScreen() {
 
   return (
     <ThemedView style={[styles.container]}>
-      <HeaderBar logo={require('@/assets/images/man2.jpg')} notificationCount={5} onProfilePress={() => router.push('/settings')} />
+      <HeaderBar 
+        logo={require('@/assets/images/man2.jpg')} 
+        notificationCount={getUnreadNotifications().length} 
+        onProfilePress={() => router.push('/settings')} 
+      />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={{display:'flex'}}>
           <View style={styles.topBar}>

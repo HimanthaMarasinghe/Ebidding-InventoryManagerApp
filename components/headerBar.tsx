@@ -1,5 +1,6 @@
 import { tintColorLight } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React from "react";
 
 import {
@@ -21,6 +22,7 @@ interface HeaderBarProps {
 }
 
 export default function HeaderBar({ logo , onProfilePress ,notificationCount}: HeaderBarProps) {
+    const router = useRouter();
 //   const [profileClicked, setProfileClicked] = useState<boolean>(false);
 
 //   const handleOutsideTouch = () => {
@@ -45,23 +47,26 @@ export default function HeaderBar({ logo , onProfilePress ,notificationCount}: H
         <View style={styles.icons}>
           <TouchableOpacity
             style={styles.icon}
-            // onPress={() => {router.push("/notifications")}}
+            onPress={() => {router.push("/notifications")}}
           >
             <Ionicons name="notifications" size={35} color="#ffffff" />
-            <Text style={{ 
+            {(notificationCount && notificationCount > 0) && (
+              <Text style={{ 
                 position: 'absolute',
-                top:0,
+                top: 0,
                 right: 1,
                 color: '#ffffff',
                 fontSize: 12,
                 backgroundColor: 'red',
                 borderRadius: 10,
                 fontWeight: 'bold',
-                padding:3
-
-            }}>
-              {notificationCount || 0}
-            </Text>
+                padding: 3,
+                minWidth: 20,
+                textAlign: 'center'
+              }}>
+                {notificationCount > 99 ? '99+' : notificationCount}
+              </Text>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity

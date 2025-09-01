@@ -5,6 +5,7 @@ import SearchBar from '@/components/Searchbar';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { inventoryItems } from '@/constants/InventoryData';
+import { getUnreadNotifications } from '@/constants/NotificationData';
 import { useTheme } from '@/contexts/themContext';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -16,9 +17,7 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
-  const [showFilters, setShowFilters] = useState(false);
-  const [sortBy, setSortBy] = useState<'name' | 'date' | 'value'>('name');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [modalVisible, setModalVisible] = useState(false);
 
   // Dynamic categories with counts
   const categories = useMemo(() => {
@@ -58,7 +57,7 @@ export default function HomeScreen() {
     return stats;
   }, []);
 
-  // Filter and search logic
+  // Simple filter logic - only search, category, and status
   const filteredItems = useMemo(() => {
     let filtered = inventoryItems.filter(item => {
       // Search filter
@@ -76,37 +75,11 @@ export default function HomeScreen() {
       return matchesSearch && matchesCategory && matchesStatus;
     });
 
-    // Sorting
-    filtered.sort((a, b) => {
-      let aValue: string | number;
-      let bValue: string | number;
-
-      switch (sortBy) {
-        case 'name':
-          aValue = a.itemName;
-          bValue = b.itemName;
-          break;
-        case 'date':
-          aValue = new Date(a.dateAdded).getTime();
-          bValue = new Date(b.dateAdded).getTime();
-          break;
-        case 'value':
-          aValue = a.estimatedValue;
-          bValue = b.estimatedValue;
-          break;
-        default:
-          return 0;
-      }
-
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return sortOrder === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
-      } else {
-        return sortOrder === 'asc' ? (aValue as number) - (bValue as number) : (bValue as number) - (aValue as number);
-      }
-    });
+    // Simple alphabetical sorting
+    filtered.sort((a, b) => a.itemName.localeCompare(b.itemName));
 
     return filtered;
-  }, [searchQuery, selectedCategory, selectedStatus, sortBy, sortOrder]);
+  }, [searchQuery, selectedCategory, selectedStatus]);
 
   const handleSearch = (text: string) => {
     setSearchQuery(text);
@@ -124,8 +97,6 @@ export default function HomeScreen() {
     setSearchQuery('');
     setSelectedCategory('All');
     setSelectedStatus('All');
-    setSortBy('name');
-    setSortOrder('asc');
   };
 
   const activeFiltersCount = useMemo(() => {
@@ -133,13 +104,16 @@ export default function HomeScreen() {
     if (searchQuery) count++;
     if (selectedCategory !== 'All') count++;
     if (selectedStatus !== 'All') count++;
-    if (sortBy !== 'name' || sortOrder !== 'asc') count++;
     return count;
-  }, [searchQuery, selectedCategory, selectedStatus, sortBy, sortOrder]);
+  }, [searchQuery, selectedCategory, selectedStatus]);
 
   return (
     <ThemedView style={[styles.container]}>
-      <HeaderBar logo={require('@/assets/images/man2.jpg')} notificationCount={5} onProfilePress={() => router.push('/settings')} />
+      <HeaderBar 
+        logo={require('@/assets/images/man2.jpg')} 
+        notificationCount={getUnreadNotifications().length} 
+        onProfilePress={() => router.push('/settings')} 
+      />
       
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.searchAndFilterContainer}>
@@ -149,39 +123,17 @@ export default function HomeScreen() {
           {/* Filter Controls */}
           <View style={styles.filterControls}>
             <TouchableOpacity 
-              style={[styles.filterButton, { backgroundColor: Colors[theme].cardBackground, borderColor: Colors[theme].border }]}
-              onPress={() => setShowFilters(true)}
+              style={[styles.filterButton, { backgroundColor: Colors[theme].primary }]}
+              onPress={() => setModalVisible(true)}
             >
-              <Ionicons name="options" size={20} color={Colors[theme].text} />
-              <Text style={[styles.filterButtonText, { color: Colors[theme].text }]}>Filters</Text>
+              <Ionicons name="options" size={20} color="#fff" />
+              <Text style={[styles.filterButtonText, { color: '#fff' }]}>Filter</Text>
               {activeFiltersCount > 0 && (
                 <View style={styles.filterBadge}>
                   <Text style={styles.filterBadgeText}>{activeFiltersCount}</Text>
                 </View>
               )}
             </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={[styles.sortButton, { backgroundColor: Colors[theme].cardBackground, borderColor: Colors[theme].border }]}
-              onPress={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-            >
-              <Ionicons 
-                name={sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'} 
-                size={20} 
-                color={Colors[theme].text} 
-              />
-            </TouchableOpacity>
-          </View>
-
-          {/* Quick Filters */}
-          <View style={styles.quickFilters}>
-            <Text style={[styles.filterLabel, { color: Colors[theme].text }]}>Status:</Text>
-            <CategoryList data={statuses} onCategorySelect={handleStatusSelect} selectedCategory={selectedStatus} />
-          </View>
-
-          <View style={styles.quickFilters}>
-            <Text style={[styles.filterLabel, { color: Colors[theme].text }]}>Category:</Text>
-            <CategoryList data={categories} onCategorySelect={handleCategorySelect} selectedCategory={selectedCategory} />
           </View>
 
           {/* Results Summary */}
@@ -227,45 +179,39 @@ export default function HomeScreen() {
 
       {/* Advanced Filters Modal */}
       <Modal
-        visible={showFilters}
+        visible={modalVisible}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setShowFilters(false)}
+        onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: Colors[theme].background }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: Colors[theme].text }]}>Filter & Sort</Text>
-              <TouchableOpacity onPress={() => setShowFilters(false)}>
+              <Text style={[styles.modalTitle, { color: Colors[theme].text }]}>Filters</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)}>
                 <Ionicons name="close" size={24} color={Colors[theme].text} />
               </TouchableOpacity>
             </View>
 
             <ScrollView style={styles.modalBody}>
-              {/* Sort Options */}
+              {/* Category Filter */}
               <View style={styles.filterSection}>
-                <Text style={[styles.sectionTitle, { color: Colors[theme].text }]}>Sort By</Text>
-                {[
-                  { key: 'name', label: 'Name' },
-                  { key: 'date', label: 'Date Added' },
-                  { key: 'value', label: 'Estimated Value' }
-                ].map((option) => (
-                  <TouchableOpacity
-                    key={option.key}
-                    style={[
-                      styles.optionItem,
-                      { backgroundColor: sortBy === option.key ? Colors[theme].primary : 'transparent' }
-                    ]}
-                    onPress={() => setSortBy(option.key as 'name' | 'date' | 'value')}
-                  >
-                    <Text style={[
-                      styles.optionText,
-                      { color: sortBy === option.key ? '#fff' : Colors[theme].text }
-                    ]}>
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                <Text style={[styles.sectionTitle, { color: Colors[theme].text }]}>Category</Text>
+                <CategoryList 
+                  data={categories} 
+                  onCategorySelect={handleCategorySelect} 
+                  selectedCategory={selectedCategory} 
+                />
+              </View>
+
+              {/* Status Filter */}
+              <View style={styles.filterSection}>
+                <Text style={[styles.sectionTitle, { color: Colors[theme].text }]}>Status</Text>
+                <CategoryList 
+                  data={statuses} 
+                  onCategorySelect={handleStatusSelect} 
+                  selectedCategory={selectedStatus} 
+                />
               </View>
             </ScrollView>
 
@@ -278,7 +224,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
               <TouchableOpacity 
                 style={[styles.modalButton, styles.applyButton, { backgroundColor: Colors[theme].primary }]} 
-                onPress={() => setShowFilters(false)}
+                onPress={() => setModalVisible(false)}
               >
                 <Text style={styles.applyButtonText}>Apply</Text>
               </TouchableOpacity>
@@ -286,6 +232,14 @@ export default function HomeScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Floating Action Button for Yard Managers */}
+      <TouchableOpacity
+        style={[styles.fab, { backgroundColor: Colors[theme].primary }]}
+        onPress={() => router.push('/notificationManager')}
+      >
+        <Ionicons name="settings" size={24} color="#fff" />
+      </TouchableOpacity>
     </ThemedView>
   );
 }
@@ -365,15 +319,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  quickFilters: {
-    marginBottom: 10,
-  },
-  filterLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginLeft: 15,
-    marginBottom: 5,
   },
   resultsSummary: {
     flexDirection: 'row',
@@ -482,5 +427,20 @@ const styles = StyleSheet.create({
   applyButtonText: {
     color: '#fff',
     fontWeight: '600',
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 8,
   },
 });
