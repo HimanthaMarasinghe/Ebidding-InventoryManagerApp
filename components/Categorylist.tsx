@@ -1,15 +1,24 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface CategoryListProps {
         data: { text: string; iconName: "cube" | "diamond-outline" | "car-sport-sharp" | undefined; count: number }[];
         onCategorySelect: (d: string) => void;
+        selectedCategory?: string;
     }
 
-export default function CategoryList({ data, onCategorySelect }: CategoryListProps) {
-    const [selectedCategory, setSelectedCategory] = useState<string>(data[0].text);
+export default function CategoryList({ data, onCategorySelect, selectedCategory }: CategoryListProps) {
+    const [internalSelectedCategory, setInternalSelectedCategory] = useState<string>(selectedCategory || data[0]?.text || '');
+
+    useEffect(() => {
+        if (selectedCategory !== undefined) {
+            setInternalSelectedCategory(selectedCategory);
+        }
+    }, [selectedCategory]);
+
+    const currentSelected = selectedCategory !== undefined ? selectedCategory : internalSelectedCategory;
 
     return (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipContainer}>
@@ -18,20 +27,25 @@ export default function CategoryList({ data, onCategorySelect }: CategoryListPro
                     key={d.text}
                     style={[
                         styles.chip,
-                        selectedCategory === d.text && styles.selectedChip,
+                        currentSelected === d.text && styles.selectedChip,
                     ]}
-                    onPress={() => {setSelectedCategory(d.text); onCategorySelect(d.text);}}
+                    onPress={() => {
+                        if (selectedCategory === undefined) {
+                            setInternalSelectedCategory(d.text);
+                        }
+                        onCategorySelect(d.text);
+                    }}
                 >
                 {d.iconName && (
                     <Ionicons name={d.iconName} size={16} style={[
                         styles.chipText,
-                        selectedCategory === d.text && styles.selectedChipText,
+                        currentSelected === d.text && styles.selectedChipText,
                     ]} />
                 )}
                 <Text
                     style={[
                         styles.chipText,
-                        selectedCategory === d.text && styles.selectedChipText,
+                        currentSelected === d.text && styles.selectedChipText,
                     ]}
                 >
                     {d.text}
@@ -39,15 +53,13 @@ export default function CategoryList({ data, onCategorySelect }: CategoryListPro
                 {d.count > 0 && (
                     <Text style={[
                         styles.chipText,
-                        selectedCategory === d.text && styles.selectedChipText,
+                        currentSelected === d.text && styles.selectedChipText,
                     ]}>{d.count}</Text>
                 )}
             </TouchableOpacity>
         ))}
         </ScrollView>
     );
-    
-    
 }
 
 
