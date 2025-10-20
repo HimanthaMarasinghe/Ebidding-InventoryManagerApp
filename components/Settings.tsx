@@ -1,6 +1,7 @@
 import { Colors } from "@/constants/Colors";
 import { useTheme } from "@/contexts/themContext";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -8,6 +9,7 @@ import { Alert, Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity,
 export default function Settings() {
   const { theme, setPreference } = useTheme();
   const router = useRouter();
+  const { logout } = useAuth();
   
   console.log('Settings component rendering, theme:', theme);
   
@@ -64,7 +66,8 @@ export default function Settings() {
           text: 'Logout', 
           style: 'destructive',
           onPress: () => {
-            Alert.alert('Logged Out', 'You have been successfully logged out.');
+            logout();
+            router.replace('/login');
           }
         }
       ]

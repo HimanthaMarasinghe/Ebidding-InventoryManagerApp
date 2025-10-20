@@ -45,7 +45,7 @@ export default function HeaderBar({ logo , onProfilePress ,notificationCount}: H
         </View>
 
         <View style={styles.icons}>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.icon}
             onPress={() => {router.push("/notifications")}}
           >
@@ -67,7 +67,7 @@ export default function HeaderBar({ logo , onProfilePress ,notificationCount}: H
                 {notificationCount > 99 ? '99+' : notificationCount}
               </Text>
             )}
-          </TouchableOpacity>
+          </TouchableOpacity> */}
 
           <TouchableOpacity
             style={styles.icon}

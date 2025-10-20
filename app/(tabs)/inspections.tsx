@@ -133,7 +133,7 @@ export default function InspectionsScreen() {
         onProfilePress={() => router.push('/settings')} 
       />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View style={{display:'flex'}}>
+        {/* <View style={{display:'flex'}}>
           <View style={styles.topBar}>
             <View style={{ flex: 1 }}> 
               <SearchBar 
@@ -155,17 +155,17 @@ export default function InspectionsScreen() {
           </Animated.View>
 
           {/* Status Filter */}
-          <View style={styles.filterSection}>
+          {/* <View style={styles.filterSection}>
             <Text style={[styles.filterLabel, { color: Colors[theme].text }]}>Filter by Status:</Text>
             <CategoryList 
               data={statusOptions} 
               onCategorySelect={handleStatusFilter} 
               selectedCategory={statusFilter}
             />
-          </View>
+          </View> */}
 
           {/* Results Summary */}
-          <View style={styles.resultsSummary}>
+          {/* <View style={styles.resultsSummary}>
             <Text style={[styles.resultsText, { color: Colors[theme].textSecondary }]}>
               {filteredInspections.length} of {inspections.length} inspections
             </Text>
@@ -175,7 +175,6 @@ export default function InspectionsScreen() {
               </TouchableOpacity>
             )}
           </View>
-        </View>
         
         <View>
           {filteredInspections.length > 0 ? (
@@ -200,6 +199,11 @@ export default function InspectionsScreen() {
               </TouchableOpacity>
             </View>
           )}
+        </View>  */}
+        <View style={styles.comingSoonContainer}>
+          <Text style={[styles.comingSoonText, { color: Colors[theme].textSecondary }]}>
+            🚀 This feature will be released soon
+          </Text>
         </View>
       </ScrollView>
     </ThemedView>
@@ -287,5 +291,15 @@ const styles = StyleSheet.create({
   resetButtonText: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  comingSoonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  comingSoonText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    opacity: 0.7,
   },
 });
