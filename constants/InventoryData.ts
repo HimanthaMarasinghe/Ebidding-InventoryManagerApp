@@ -93,7 +93,7 @@ export interface InventoryItem {
 
 export const inventoryItems: InventoryItem[] = [
   {
-    id: 1,
+    id: 82,
     itemName: "Honda Civic",
     description: "Red sedan, 2018 model",
     detailedDescription: "Well-maintained 2018 Honda Civic in excellent condition. This vehicle has been regularly serviced and comes with complete maintenance records. Currently live at auction with active bidding.",

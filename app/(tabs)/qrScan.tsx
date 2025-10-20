@@ -4,7 +4,10 @@ import HeaderBar from "@/components/headerBar";
 import { Colors } from "@/constants/Colors";
 import { useTheme } from "@/contexts/themContext";
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from '@react-navigation/native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
 
 const { width } = Dimensions.get('window');
@@ -12,6 +15,27 @@ const { width } = Dimensions.get('window');
 export default function QrScanScreen() {
     const { theme } = useTheme();
     const themedColors = Colors[theme];
+
+    const [permission, requestPermission] = useCameraPermissions();
+    const [scanning, setScanning] = useState(false);
+    const [scannedData, setScannedData] = useState<string | null>(null);
+    const cameraRef = useRef(null);
+
+    useEffect(() => {
+        if (!permission) requestPermission();
+    }, [permission]);
+
+    const handleBarcodeScanned = ({ data }: { data: string }) => {
+        setScannedData(data);
+        router.push({pathname: '/itemDetail/[id]', params: {id: data}});
+    };
+
+    useFocusEffect(
+        useCallback(() => {
+            setScanning(false);
+            setScannedData(null); // reset when screen is focused
+        }, [])
+    );
 
     return (
         <ThemedView style={styles.container}>
@@ -29,15 +53,27 @@ export default function QrScanScreen() {
                 
                 {/* QR Scanner Viewfinder */}
                 <View style={styles.scannerContainer}>
-                    <View style={[styles.viewfinder, { borderColor: themedColors.tint }]}>
+                    <View style={[styles.viewfinder, { borderColor: themedColors.primaryDark }]}>
                         <View style={[styles.corner, styles.topLeft, { borderColor: themedColors.tint }]} />
                         <View style={[styles.corner, styles.topRight, { borderColor: themedColors.tint }]} />
                         <View style={[styles.corner, styles.bottomLeft, { borderColor: themedColors.tint }]} />
                         <View style={[styles.corner, styles.bottomRight, { borderColor: themedColors.tint }]} />
-                        
-                        <View style={styles.centerIcon}>
-                            <Ionicons name="qr-code-outline" size={80} color={themedColors.tint} />
-                        </View>
+
+                        {(scanning && permission && permission.granted) ? (
+                            <CameraView
+                                ref={cameraRef}
+                                style={StyleSheet.absoluteFillObject}
+                                facing="back"
+                                onBarcodeScanned={scannedData ? undefined : handleBarcodeScanned}
+                                barcodeScannerSettings={{
+                                    barcodeTypes: ['qr'],
+                                }}
+                            />
+                        ) : (
+                            <View style={styles.centerIcon}>
+                                <Ionicons name="qr-code-outline" size={80} color={themedColors.tint} />
+                            </View>
+                        )}
                     </View>
                 </View>
                 
@@ -48,13 +84,13 @@ export default function QrScanScreen() {
                 <TouchableOpacity 
                     style={[styles.scanButton, { backgroundColor: themedColors.tint }]}
                     onPress={() => {
-                        // TODO: Implement QR scanning functionality
-                        console.log('QR Scanner activated');
+                        setScannedData(null);
+                        setScanning(data => !data);
                     }}
                 >
                     <Ionicons name="scan" size={24} color={themedColors.buttonBackground} />
                     <ThemedText style={[styles.scanButtonText, { color: themedColors.buttonBackground }]}>
-                        Start Scanning
+                        {scanning ? 'Stop Scanning' : 'Start Scanning'}
                     </ThemedText>
                 </TouchableOpacity>
             </View>

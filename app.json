@@ -23,6 +23,14 @@
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
+    "extra": {
+      "ITEM_API_URL": "http://192.168.8.102:8082/is/v1",
+      "ITEM_IMAGES_API_URL": "http://192.168.8.102:8082",
+      "AUTH_API_URL": "http://192.168.8.102:8080",
+      "BIDDING_API_URL": "http://192.168.8.102:8081/bs/v1",
+      "WEBSOCKET_API_URL": "http://192.168.8.102:8081/ws",
+      "USER_API_URL": "http://192.168.8.102:8084/us/v1"
+    },
     "plugins": [
       "expo-router",
       [
@@ -33,7 +41,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
