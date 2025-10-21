@@ -4,13 +4,63 @@ import HeaderBar from '@/components/headerBar';
 import SearchBar from '@/components/Searchbar';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
-import { inventoryItems } from '@/constants/InventoryData';
 import { getUnreadNotifications } from '@/constants/NotificationData';
 import { useTheme } from '@/contexts/themContext';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import axios from 'axios';
+
+interface ItemImage {
+  id: number;
+  url: string;
+  cover: boolean;
+  itemId: number;
+}
+
+interface Location {
+  id: number;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+}
+
+interface Spec {
+  id: number;
+  key: string;
+  value: string;
+  itemId: number;
+}
+
+interface Auction {
+  id: number;
+  startingTime: string;
+  endingTime: string;
+}
+
+interface InventoryItem {
+  id: number;
+  caseNumber: string;
+  title: string;
+  category: string;
+  startingBid: number;
+  increment: number;
+  valuation: number;
+  status: string;
+  condition: string;
+  description: string;
+  location: Location;
+  specs: Spec[];
+  auction: Auction;
+  images: ItemImage[];
+  docs: any[];
+}
+
+const API_BASE_URL = 'http://192.168.8.100:8082'; //change this endpoint accordingly item service
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -18,6 +68,78 @@ export default function HomeScreen() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [modalVisible, setModalVisible] = useState(false);
+  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+    
+  useEffect(() => {
+    const checkToken = async () => {
+      try {
+        const token = await SecureStore.getItemAsync('jwtToken');
+
+        if (!token) {
+          console.log("No token found, redirecting to login");
+          router.replace('/login');
+        } else {
+          console.log("Token exists:", token);
+          // Fetch inventory items after token check
+          fetchInventoryItems();
+        }
+      } catch (error) {
+        console.error("Error reading token from SecureStore:", error);
+      }
+    };
+
+    checkToken();
+  }, []);
+
+  const fetchInventoryItems = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Get username from AsyncStorage
+      const username = await AsyncStorage.getItem('username');
+      
+      if (!username) {
+        setError('Username not found. Please login again.');
+        setLoading(false);
+        return;
+      }
+
+      const response = await axios.get(
+        `${API_BASE_URL}/is/v1/getMyYardItems/${username}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      // Assuming the response returns an array of items
+      if (Array.isArray(response.data)) {
+        setInventoryItems(response.data);
+      } else if (response.data.items && Array.isArray(response.data.items)) {
+        setInventoryItems(response.data.items);
+      } else if (response.data.data && Array.isArray(response.data.data)) {
+        setInventoryItems(response.data.data);
+      } else {
+        setInventoryItems([]);
+      }
+    } catch (err: any) {
+      console.error('Error fetching inventory items:', err);
+      setError(err.message || 'Failed to fetch inventory items. Please try again.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    fetchInventoryItems();
+  };
 
   // Dynamic categories with counts
   const categories = useMemo(() => {
@@ -37,7 +159,7 @@ export default function HomeScreen() {
       }))
     ];
     return cats;
-  }, []);
+  }, [inventoryItems]);
 
   // Dynamic statuses with counts
   const statuses = useMemo(() => {
@@ -55,14 +177,14 @@ export default function HomeScreen() {
       }))
     ];
     return stats;
-  }, []);
+  }, [inventoryItems]);
 
   // Simple filter logic - only search, category, and status
   const filteredItems = useMemo(() => {
     let filtered = inventoryItems.filter(item => {
       // Search filter
       const matchesSearch = searchQuery === '' || 
-        item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.caseNumber.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -76,10 +198,10 @@ export default function HomeScreen() {
     });
 
     // Simple alphabetical sorting
-    filtered.sort((a, b) => a.itemName.localeCompare(b.itemName));
+    filtered.sort((a, b) => a.title.localeCompare(b.title));
 
     return filtered;
-  }, [searchQuery, selectedCategory, selectedStatus]);
+  }, [searchQuery, selectedCategory, selectedStatus, inventoryItems]);
 
   const handleSearch = (text: string) => {
     setSearchQuery(text);
@@ -106,6 +228,51 @@ export default function HomeScreen() {
     if (selectedStatus !== 'All') count++;
     return count;
   }, [searchQuery, selectedCategory, selectedStatus]);
+
+  // Get cover image or first image
+  const getItemImage = (item: InventoryItem) => {
+    const coverImage = item.images.find(img => img.cover);
+    return coverImage ? coverImage.url : (item.images[0]?.url || '');
+  };
+
+  if (loading && !refreshing) {
+    return (
+      <ThemedView style={[styles.container]}>
+        <HeaderBar 
+          logo={require('@/assets/images/man2.jpg')} 
+          notificationCount={getUnreadNotifications().length} 
+          onProfilePress={() => router.push('/settings')} 
+        />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors[theme].primary} />
+          <Text style={[styles.loadingText, { color: Colors[theme].textSecondary }]}>
+            Loading inventory items...
+          </Text>
+        </View>
+      </ThemedView>
+    );
+  }
+
+  if (error && !refreshing) {
+    return (
+      <ThemedView style={[styles.container]}>
+        <HeaderBar 
+          logo={require('@/assets/images/man2.jpg')} 
+          notificationCount={getUnreadNotifications().length} 
+          onProfilePress={() => router.push('/settings')} 
+        />
+        <View style={styles.errorContainer}>
+          <Ionicons name="alert-circle" size={64} color="#dc2626" />
+          <Text style={styles.errorTitle}>Error</Text>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity onPress={fetchInventoryItems} style={styles.retryButton}>
+            <Ionicons name="refresh" size={20} color="#fff" />
+            <Text style={styles.retryButtonText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={[styles.container]}>
@@ -134,6 +301,18 @@ export default function HomeScreen() {
                 </View>
               )}
             </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.refreshButton, { borderColor: Colors[theme].primary }]}
+              onPress={handleRefresh}
+              disabled={refreshing}
+            >
+              {refreshing ? (
+                <ActivityIndicator size="small" color={Colors[theme].primary} />
+              ) : (
+                <Ionicons name="refresh" size={20} color={Colors[theme].primary} />
+              )}
+            </TouchableOpacity>
           </View>
 
           {/* Results Summary */}
@@ -156,9 +335,9 @@ export default function HomeScreen() {
               <ItemCard 
                 key={item.id}
                 id={item.id}
-                itemName={item.itemName}
+                itemName={item.title}
                 description={item.description}
-                image={item.images[0]}
+                image={getItemImage(item)}
                 status={item.status}
                 category={item.category}
               />
@@ -167,11 +346,16 @@ export default function HomeScreen() {
             <View style={styles.emptyState}>
               <Ionicons name="search" size={48} color={Colors[theme].textSecondary} />
               <Text style={[styles.emptyStateText, { color: Colors[theme].textSecondary }]}>
-                No items found matching your criteria
+                {inventoryItems.length === 0 
+                  ? 'No items in your yard yet'
+                  : 'No items found matching your criteria'
+                }
               </Text>
-              <TouchableOpacity onPress={clearAllFilters} style={styles.resetButton}>
-                <Text style={[styles.resetButtonText, { color: Colors[theme].primary }]}>Reset Filters</Text>
-              </TouchableOpacity>
+              {activeFiltersCount > 0 && (
+                <TouchableOpacity onPress={clearAllFilters} style={styles.resetButton}>
+                  <Text style={[styles.resetButtonText, { color: Colors[theme].primary }]}>Reset Filters</Text>
+                </TouchableOpacity>
+              )}
             </View>
           )}
         </View>
@@ -233,13 +417,6 @@ export default function HomeScreen() {
         </View>
       </Modal>
 
-      {/* Floating Action Button for Yard Managers */}
-      <TouchableOpacity
-        style={[styles.fab, { backgroundColor: Colors[theme].primary }]}
-        onPress={() => router.push('/notificationManager')}
-      >
-        <Ionicons name="settings" size={24} color="#fff" />
-      </TouchableOpacity>
     </ThemedView>
   );
 }
@@ -247,6 +424,51 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  errorTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1f2937',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#6b7280',
+    marginBottom: 32,
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  retryButton: {
+    backgroundColor: '#1e3a5f',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    gap: 8,
+  },
+  retryButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   text: {
     fontSize: 24,
@@ -312,6 +534,15 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 12,
     fontWeight: 'bold',
+  },
+  refreshButton: {
+    padding: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 40,
+    height: 40,
   },
   sortButton: {
     padding: 8,

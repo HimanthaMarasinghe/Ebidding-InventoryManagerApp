@@ -29,6 +29,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     router.push('/'); // Redirect to home after login
 };
 
+
   const logout = () => {
     setIsLoggedIn(false);
     SecureStore.deleteItemAsync('jwtToken');
